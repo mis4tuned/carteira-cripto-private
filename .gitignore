@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+*.apk
+.env
+.streamlit/secrets.toml
+*_config.json
