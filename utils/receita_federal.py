@@ -549,6 +549,62 @@ def gerar_relatorios_por_corretora(transacoes_df: pd.DataFrame, usd_brl_rate_fin
 
     return relatorios
 
+CORRECAO_TAXAS_A_PARTIR_DE = pd.Timestamp("2026-11-06")
+_BNB_LEGACY_FEE_FIX = {
+    "timestamp": "2025-10-26 20:44",
+    "asset": "BNB",
+    "fee_currency": "USDT",
+    "fee_quantity": 0.183448,
+}
+
+
+def _aplicar_correcao_taxa(row):
+    operation_date = pd.Timestamp(row["Data"])
+    if operation_date >= CORRECAO_TAXAS_A_PARTIR_DE:
+        return True
+
+    legacy = _BNB_LEGACY_FEE_FIX
+    return (
+        operation_date.strftime("%Y-%m-%d %H:%M") == legacy["timestamp"]
+        and str(row.get("Moeda", "")).strip().upper() == legacy["asset"]
+        and str(row.get("Tipo", "")).strip() == "Permuta - Entrada"
+        and str(row.get("Taxa Moeda", "")).strip().upper() == legacy["fee_currency"]
+        and abs(float(row.get("Taxa Quantidade", 0) or 0) - legacy["fee_quantity"]) < 1e-12
+    )
+
+
+def _taxa_brl_corrigida(row, moeda, preco):
+    taxa_quantidade = abs(float(row.get("Taxa Quantidade", 0) or 0))
+    taxa_moeda = str(row.get("Taxa Moeda", "") or "").strip().upper()
+    moeda = str(moeda).strip().upper()
+    if taxa_quantidade <= 0 or not taxa_moeda:
+        return 0.0
+    taxa_brl_direto = pd.to_numeric(row.get("Taxa (R$)", 0), errors="coerce")
+    if pd.notna(taxa_brl_direto) and taxa_brl_direto > 0:
+        return float(taxa_brl_direto)
+    if taxa_moeda == moeda:
+        return taxa_quantidade * abs(float(preco or 0))
+    if taxa_moeda == "BRL":
+        return taxa_quantidade
+
+    from utils.gcap_nacional import _crypto_usd_price_at, _ptax_usd_brl
+
+    operation_date = pd.Timestamp(row["Data"])
+    ptax = _ptax_usd_brl(operation_date)
+    if taxa_moeda in {"USD", "USDT", "USDC", "BUSD", "TUSD", "FDUSD"}:
+        return taxa_quantidade * ptax
+    return taxa_quantidade * _crypto_usd_price_at(taxa_moeda, operation_date) * ptax
+
+
+def _taxa_brl_para_operacao(row, moeda, preco):
+    taxa_quantidade = abs(float(row.get("Taxa Quantidade", 0) or 0))
+    if not taxa_quantidade:
+        return 0.0
+    if _aplicar_correcao_taxa(row):
+        return _taxa_brl_corrigida(row, moeda, preco)
+    return abs(taxa_quantidade * float(preco or 0))
+
+
 def padronizar_transacoes_para_calculo_lucro(transacoes_df: pd.DataFrame, corretora: str = "Binance", stakings_df: pd.DataFrame = None) -> List[Dict]:
     """
     Padroniza transações para cálculo de lucro seguindo checklist técnico.
@@ -635,7 +691,7 @@ def padronizar_transacoes_para_calculo_lucro(transacoes_df: pd.DataFrame, corret
                 'pair': f"{moeda}/BRL",
                 'amount': abs(quantidade),
                 'price_unit_brl': abs(preco),
-                'fee_brl': abs(taxa_quantidade * preco) if taxa_quantidade > 0 else 0.0,
+                'fee_brl': _taxa_brl_para_operacao(row, moeda, preco),
                 'total_brl': abs(investimento),
                 'description': f"Compra de {abs(quantidade)} {moeda} por R$ {abs(investimento):.2f}"
             }
@@ -676,7 +732,7 @@ def padronizar_transacoes_para_calculo_lucro(transacoes_df: pd.DataFrame, corret
                 'pair': f"{moeda}/BRL",
                 'amount': abs(quantidade),
                 'price_unit_brl': abs(preco),
-                'fee_brl': abs(taxa_quantidade * preco) if taxa_quantidade > 0 else 0.0,
+                'fee_brl': _taxa_brl_para_operacao(row, moeda, preco),
                 'total_brl': abs(investimento),
                 'description': f"Venda de {abs(quantidade)} {moeda} por R$ {abs(investimento):.2f}"
             }
@@ -719,10 +775,7 @@ def padronizar_transacoes_para_calculo_lucro(transacoes_df: pd.DataFrame, corret
         # Processar transferências (considerar como movimentação neutra - não gera lucro/prejuízo)
         elif tipo == 'Transferência':
             # Calcular fee_brl da transferência
-            fee_brl = 0.0
-            if taxa_quantidade > 0:
-                # Taxa na mesma moeda da transferência: multiplicar quantidade × preço
-                fee_brl = abs(taxa_quantidade * preco) if preco > 0 else 0.0
+            fee_brl = _taxa_brl_para_operacao(row, moeda, preco)
             
             if quantidade > 0:  # Entrada - carrega o custo da origem
                 transacao = {
@@ -778,6 +831,8 @@ def padronizar_transacoes_para_calculo_lucro(transacoes_df: pd.DataFrame, corret
             
             if taxa_qtd == 0:
                 return 0.0
+            if _aplicar_correcao_taxa(row):
+                return _taxa_brl_corrigida(row, row['Moeda'], preco_moeda)
             
             # Se taxa é na mesma moeda da transação, usar preço direto
             if taxa_moeda == row['Moeda']:
@@ -842,7 +897,11 @@ def padronizar_transacoes_para_calculo_lucro(transacoes_df: pd.DataFrame, corret
             'amount': quantidade_entrada,
             'price_unit_brl': preco_unitario_entrada_brl,
             'fee_brl': fee_brl_compra,
-            'total_brl': valor_entrada + fee_brl_compra,
+            'total_brl': (
+                valor_entrada
+                if _aplicar_correcao_taxa(entrada)
+                else valor_entrada + fee_brl_compra
+            ),
             'description': f"Permuta: compra de {quantidade_entrada} {moeda_entrada} por R$ {valor_entrada:.2f}" + (f" + taxa R$ {fee_brl_compra:.2f}" if fee_brl_compra > 0 else "")
         }
         transacoes_padronizadas.append(compra)
@@ -862,7 +921,20 @@ def padronizar_transacoes_para_calculo_lucro(transacoes_df: pd.DataFrame, corret
 
         valor_recebido = abs(float(entrada['Investimento'] or 0.0)) or abs(float(saida['Investimento'] or 0.0)) or abs(quantidade_vendida * preco_saida)
 
-        taxa_total = abs(saida['Taxa Quantidade'] * preco_saida) + abs(entrada['Taxa Quantidade'] * preco_entrada)
+        if _aplicar_correcao_taxa(saida) or _aplicar_correcao_taxa(entrada):
+            taxa_total = 0.0
+            fees_seen = set()
+            for fee_row, fee_price in ((saida, preco_saida), (entrada, preco_entrada)):
+                fee_currency = str(fee_row.get('Taxa Moeda', '') or '').strip().upper()
+                fee_quantity = abs(float(fee_row.get('Taxa Quantidade', 0) or 0))
+                fee_key = (fee_currency, round(fee_quantity, 12))
+                if fee_quantity and fee_key not in fees_seen:
+                    taxa_total += _taxa_brl_corrigida(
+                        fee_row, fee_row['Moeda'], fee_price
+                    )
+                    fees_seen.add(fee_key)
+        else:
+            taxa_total = abs(saida['Taxa Quantidade'] * preco_saida) + abs(entrada['Taxa Quantidade'] * preco_entrada)
         preco_unitario_brl = valor_recebido / quantidade_vendida if quantidade_vendida else 0.0
 
         venda = {
