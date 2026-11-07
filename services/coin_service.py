@@ -53,6 +53,7 @@ COINGECKO_IDS = {
     "APE": "apecoin", "APT": "aptos", "SUI": "sui", "PEPE": "pepe",
     "FLOKI": "floki", "WIF": "dogwifhat", "BONK": "bonk",
     "USDT": "tether", "USDC": "usd-coin",
+    "PENGU": "pudgy-penguins", "PUMP": "pump-fun",
 }
 
 BINANCE_TICKER_ALIAS = {"HOLO": "HOT"}

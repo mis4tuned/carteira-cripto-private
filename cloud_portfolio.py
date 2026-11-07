@@ -159,7 +159,7 @@ def render_position_overview(calculation, positions):
     if missing_quotes:
         st.warning(
             f"{missing_quotes} ativo(s) sem cotação atual. Valor de mercado e resultado "
-            "em aberto consideram somente ativos com par direto BRL na Binance."
+            "em aberto consideram somente ativos com cotação disponível."
         )
     if quote_messages and len(live_prices) < len(symbols):
         with st.expander("Detalhes da atualização de preços"):
@@ -293,9 +293,9 @@ def render_position_overview(calculation, positions):
         st.caption(
             "O custo das posições usa o CMP do app fiscal após vendas, permutas e "
             "transferências; recompensas de staking entram com custo zero. O resultado "
-            "em aberto considera apenas ativos com preço direto MOEDABRL da Binance, "
-            "sem conversão via USDT nem preço salvo como fallback. O valor de mercado "
-            "é um subtotal das posições cotadas e não inclui moedas fiduciárias."
+            "em aberto usa cotações atuais da Binance, com fallback em BRL via CoinGecko "
+            "quando necessário. O valor de mercado é um subtotal das posições cotadas "
+            "e não inclui moedas fiduciárias."
         )
 
 

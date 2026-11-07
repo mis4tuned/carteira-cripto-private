@@ -9,7 +9,7 @@ import pandas as pd
 import requests
 
 from calcular_lucro_padronizado import calcular_lucro_cmp
-from services.coin_service import get_binance_ticker
+from services.coin_service import get_binance_ticker, get_coingecko_id
 from utils.receita_federal import padronizar_transacoes_para_calculo_lucro
 
 
@@ -196,6 +196,48 @@ def _fetch_binance_ticker_price(pair):
         return pair, None, str(exc)
 
 
+def _fetch_coingecko_prices(symbols):
+    coin_ids = {
+        symbol: get_coingecko_id(symbol)
+        for symbol in symbols
+        if get_coingecko_id(symbol)
+    }
+    if not coin_ids:
+        return {}, None
+
+    try:
+        response = requests.get(
+            "https://api.coingecko.com/api/v3/simple/price",
+            params={
+                "ids": ",".join(sorted(set(coin_ids.values()))),
+                "vs_currencies": "brl",
+            },
+            timeout=10,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if not isinstance(payload, dict):
+            return {}, "CoinGecko retornou uma resposta inválida."
+
+        prices = {}
+        for symbol, coin_id in coin_ids.items():
+            quote = payload.get(coin_id, {}).get("brl")
+            try:
+                price = float(quote)
+            except (TypeError, ValueError):
+                continue
+            if math.isfinite(price) and price > 0:
+                prices[symbol] = price
+        return prices, None
+    except (
+        requests.RequestException,
+        ValueError,
+        TypeError,
+        AttributeError,
+    ) as exc:
+        return {}, f"Falha ao consultar preços alternativos no CoinGecko: {exc}"
+
+
 def fetch_live_prices(symbols):
     """Busca precos BRL diretos e usa USDT como cotacao alternativa."""
     symbols = tuple(sorted({str(symbol).strip().upper() for symbol in symbols if symbol}))
@@ -255,6 +297,14 @@ def fetch_live_prices(symbols):
             for symbol, price in usdt_prices.items():
                 prices[symbol] = price * usdt_brl
                 sources[symbol] = "Binance (par USDT × USDT/BRL)"
+
+    missing_symbols = [symbol for symbol in symbols if symbol not in prices]
+    fallback_prices, fallback_error = _fetch_coingecko_prices(missing_symbols)
+    for symbol, price in fallback_prices.items():
+        prices[symbol] = price
+        sources[symbol] = "CoinGecko"
+    if fallback_error:
+        messages.append(fallback_error)
 
     for symbol in symbols:
         if symbol not in prices:
