@@ -25,7 +25,6 @@ pages = [
     st.Page("cloud_quick.py", title="Adicionar operação", icon="⚡"),
     st.Page("cloud_binance.py", title="Binance API", icon="🟡"),
     st.Page("cloud_okx.py", title="OKX API", icon="🟡"),
-    st.Page("cloud_portfolio.py", title="Visão da carteira", icon="💰"),
 ]
 
 page = st.navigation(pages)
