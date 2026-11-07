@@ -6,6 +6,11 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+# Keep the existing Streamlit deployment entry point and run the complete cloud app.
+import cloud_app
+
+st.stop()
+
 from portfolio_dashboard import (
     build_positions_table,
     build_monthly_contributions,
