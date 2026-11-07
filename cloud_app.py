@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parent
 os.environ["PORTFOLIO_CLOUD"] = "1"
 
 pages = [
-    st.Page("cloud_official.py", title="Carteira oficial", icon="📊", default=True),
+    st.Page("cloud_portfolio.py", title="Carteira cripto", icon="📊", default=True),
+    st.Page("cloud_official.py", title="Calculadora CMP", icon="🧮"),
     st.Page("cloud_analysis.py", title="Análise por corretora", icon="📈"),
     st.Page("cloud_federal.py", title="Receita Federal", icon="📋"),
     st.Page("cloud_quick.py", title="Adicionar operação", icon="⚡"),

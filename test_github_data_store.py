@@ -1,9 +1,28 @@
 import hashlib
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 import github_data_store as store
+
+
+def test_request_authenticates_with_the_configured_github_token(monkeypatch):
+    captured = {}
+    monkeypatch.setattr(store, "_token", lambda: "test-token")
+
+    def fake_request(method, url, **kwargs):
+        captured.update(method=method, url=url, **kwargs)
+        return SimpleNamespace(
+            ok=True,
+            status_code=200,
+            json=lambda: {"ok": True},
+        )
+
+    monkeypatch.setattr(store.requests, "request", fake_request)
+
+    assert store._request("GET", "/user") == {"ok": True}
+    assert captured["headers"]["Authorization"] == "Bearer test-token"
 
 
 def _snapshot(files, commit="commit-old", tree="tree-old"):

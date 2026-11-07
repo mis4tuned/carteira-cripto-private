@@ -48,7 +48,7 @@ def _token():
 def _request(method, endpoint, *, params=None, payload=None):
     headers = {
         "Accept": "application/vnd.github+json",
-        "Authorization": f"Bearer {_token()}",
+        "Authorization": "Bearer " + _token(),
         "X-GitHub-Api-Version": "2022-11-28",
     }
     try:
