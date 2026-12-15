@@ -16,8 +16,8 @@ jobs:
       - name: Download verified APK
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --retry-delay 5 \
-            'https://tmpfiles.org/dl/1797294307.695779616a23fd7a/w9AMrcATtTdT/gspoda_mapa_misfortuned_v4.10.18_vc59.apk' \
+          curl --fail --location --retry 3 --retry-delay 5 -A 'Mozilla/5.0' \
+            'https://tmpfiles.org/dl/1797296967.f89b9d9ad2b18198/w0Ahr9eMFeLm/gspoda_mapa_misfortuned_v4.10.18_vc59.apk' \
             --output Mapa-Misfortuned-4.10.18-vc59.apk
           test "$(stat -c%s Mapa-Misfortuned-4.10.18-vc59.apk)" = "47317597"
           echo 'f6092d5fdce83893704457b07a723f73253c5625eb067ff99afaa439adc70a2d  Mapa-Misfortuned-4.10.18-vc59.apk' | sha256sum --check
@@ -34,3 +34,4 @@ jobs:
               --title 'Mapa Misfortuned 4.10.18 (vc59)' \
               --notes 'Atualização permanente do Mapa Misfortuned. SHA-256: f6092d5fdce83893704457b07a723f73253c5625eb067ff99afaa439adc70a2d'
           fi
+  
