@@ -17,21 +17,21 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 --retry-delay 5 -A 'Mozilla/5.0' \
-            'https://tmpfiles.org/dl/1797296967.f89b9d9ad2b18198/w0Ahr9eMFeLm/gspoda_mapa_misfortuned_v4.10.18_vc59.apk' \
-            --output Mapa-Misfortuned-4.10.18-vc59.apk
-          test "$(stat -c%s Mapa-Misfortuned-4.10.18-vc59.apk)" = "47317597"
-          echo 'f6092d5fdce83893704457b07a723f73253c5625eb067ff99afaa439adc70a2d  Mapa-Misfortuned-4.10.18-vc59.apk' | sha256sum --check
+            'https://tmpfiles.org/dl/1797300095.d9735f0f3a7d34c9/wdAXr0lg0Qa2/gspoda_mapa_misfortuned_v4.10.19_vc60.apk' \
+            --output Mapa-Misfortuned-4.10.19-vc60.apk
+          test "$(stat -c%s Mapa-Misfortuned-4.10.19-vc60.apk)" = "47317597"
+          echo '48f4b27b9bccb6e5b1ffc2b24dada7f16eca08ea7d13a563bb574502973f9343  Mapa-Misfortuned-4.10.19-vc60.apk' | sha256sum --check
       - name: Publish permanent GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view mapa-misfortuned-vc59 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release upload mapa-misfortuned-vc59 Mapa-Misfortuned-4.10.18-vc59.apk --repo "${GITHUB_REPOSITORY}" --clobber
+          if gh release view mapa-misfortuned-vc60 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload mapa-misfortuned-vc60 Mapa-Misfortuned-4.10.19-vc60.apk --repo "${GITHUB_REPOSITORY}" --clobber
           else
-            gh release create mapa-misfortuned-vc59 Mapa-Misfortuned-4.10.18-vc59.apk \
+            gh release create mapa-misfortuned-vc60 Mapa-Misfortuned-4.10.19-vc60.apk \
               --repo "${GITHUB_REPOSITORY}" \
-              --title 'Mapa Misfortuned 4.10.18 (vc59)' \
-              --notes 'Atualização permanente do Mapa Misfortuned. SHA-256: f6092d5fdce83893704457b07a723f73253c5625eb067ff99afaa439adc70a2d'
+              --title 'Mapa Misfortuned 4.10.19 (vc60)' \
+              --notes 'Atualização permanente do Mapa Misfortuned. Triângulo ET com centro verde, contorno branco e contorno preto externo. SHA-256: 48f4b27b9bccb6e5b1ffc2b24dada7f16eca08ea7d13a563bb574502973f9343'
           fi
   
