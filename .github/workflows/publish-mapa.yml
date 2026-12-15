@@ -1,0 +1,36 @@
+name: Publish Mapa Misfortuned APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-mapa.yml
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified APK
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 5 \
+            'https://tmpfiles.org/dl/1797294307.695779616a23fd7a/w9AMrcATtTdT/gspoda_mapa_misfortuned_v4.10.18_vc59.apk' \
+            --output Mapa-Misfortuned-4.10.18-vc59.apk
+          test "$(stat -c%s Mapa-Misfortuned-4.10.18-vc59.apk)" = "47317597"
+          echo 'f6092d5fdce83893704457b07a723f73253c5625eb067ff99afaa439adc70a2d  Mapa-Misfortuned-4.10.18-vc59.apk' | sha256sum --check
+      - name: Publish permanent GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view mapa-misfortuned-vc59 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload mapa-misfortuned-vc59 Mapa-Misfortuned-4.10.18-vc59.apk --repo "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create mapa-misfortuned-vc59 Mapa-Misfortuned-4.10.18-vc59.apk \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title 'Mapa Misfortuned 4.10.18 (vc59)' \
+              --notes 'Atualização permanente do Mapa Misfortuned. SHA-256: f6092d5fdce83893704457b07a723f73253c5625eb067ff99afaa439adc70a2d'
+          fi
