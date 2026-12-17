@@ -20,7 +20,7 @@ jobs:
             'https://tmpfiles.org/dl/1797515399.ab73ddbb8915fffe/wAANGi7htiax/gspoda_mapa_misfortuned_v4.10.21_vc62.apk' \
             --output Mapa-Misfortuned-4.10.21-vc62.apk
           test "$(stat -c%s Mapa-Misfortuned-4.10.21-vc62.apk)" = "47317597"
-          echo '9d1e1c0ced119984bc7f4380d822806fee511c0bf052191b4cd9b453d1715bb  Mapa-Misfortuned-4.10.21-vc62.apk' | sha256sum --check
+          echo '9d1e1c0ced119984bc7f4380d822806feee511c0bf052191b4cd9b453d1715bb  Mapa-Misfortuned-4.10.21-vc62.apk' | sha256sum --check
       - name: Publish permanent GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -32,5 +32,5 @@ jobs:
             gh release create mapa-misfortuned-vc62 Mapa-Misfortuned-4.10.21-vc62.apk \
               --repo "${GITHUB_REPOSITORY}" \
               --title 'Mapa Misfortuned 4.10.21 (vc62)' \
-              --notes 'Atualização permanente do Mapa Misfortuned. Circuitos HV passam a carregar somente os circuitos selecionados quando o filtro está ativo, completando os trechos do circuito escolhido. SHA-256: 9d1e1c0ced119984bc7f4380d822806fee511c0bf052191b4cd9b453d1715bb'
+              --notes 'Atualização permanente do Mapa Misfortuned. Circuitos HV passam a carregar somente os circuitos selecionados quando o filtro está ativo, completando os trechos do circuito escolhido. SHA-256: 9d1e1c0ced119984bc7f4380d822806feee511c0bf052191b4cd9b453d1715bb'
           fi
