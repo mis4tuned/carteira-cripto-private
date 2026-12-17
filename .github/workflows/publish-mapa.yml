@@ -13,24 +13,19 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Download verified APK
+      - name: Download and verify APK
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --retry-delay 5 -A 'Mozilla/5.0' \
-            'https://tmpfiles.org/dl/1797515399.ab73ddbb8915fffe/wAANGi7htiax/gspoda_mapa_misfortuned_v4.10.21_vc62.apk' \
-            --output Mapa-Misfortuned-4.10.21-vc62.apk
-          test "$(stat -c%s Mapa-Misfortuned-4.10.21-vc62.apk)" = "47317597"
-          echo '9d1e1c0ced119984bc7f4380d822806feee511c0bf052191b4cd9b453d1715bb  Mapa-Misfortuned-4.10.21-vc62.apk' | sha256sum --check
+          curl --fail --location --retry 3 --retry-delay 5 -A 'Mozilla/5.0' 'https://tmpfiles.org/dl/whAzGIj6a4xp/mapa-misfortuned-5.0-vc64.apk' --output Mapa-Misfortuned-5.0-vc64.apk
+          test "$(stat -c%s Mapa-Misfortuned-5.0-vc64.apk)" = "47334149"
+          echo '4c5670316cf15356f6e4231848c7e1e4664a8656698affe9d035eae31438aa09  Mapa-Misfortuned-5.0-vc64.apk' | sha256sum --check
       - name: Publish permanent GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view mapa-misfortuned-vc62 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release upload mapa-misfortuned-vc62 Mapa-Misfortuned-4.10.21-vc62.apk --repo "${GITHUB_REPOSITORY}" --clobber
+          if gh release view mapa-misfortuned-vc64 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload mapa-misfortuned-vc64 Mapa-Misfortuned-5.0-vc64.apk --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create mapa-misfortuned-vc62 Mapa-Misfortuned-4.10.21-vc62.apk \
-              --repo "${GITHUB_REPOSITORY}" \
-              --title 'Mapa Misfortuned 4.10.21 (vc62)' \
-              --notes 'Atualização permanente do Mapa Misfortuned. Circuitos HV passam a carregar somente os circuitos selecionados quando o filtro está ativo, completando os trechos do circuito escolhido. SHA-256: 9d1e1c0ced119984bc7f4380d822806feee511c0bf052191b4cd9b453d1715bb'
+            gh release create mapa-misfortuned-vc64 Mapa-Misfortuned-5.0-vc64.apk --repo "$GITHUB_REPOSITORY" --title 'Mapa Misfortuned 5.0 (vc64)' --notes 'Atualização do Mapa Misfortuned 5.0. Percorrer circuito agora permite pausar e continuar com gravação em segundo plano; animação do equipamento selecionado reforçada; explicações nos botões e resumo das melhorias após atualizar. SHA-256: 4c5670316cf15356f6e4231848c7e1e4664a8656698affe9d035eae31438aa09'
           fi
