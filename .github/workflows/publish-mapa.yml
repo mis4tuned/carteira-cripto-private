@@ -16,16 +16,16 @@ jobs:
       - name: Download and verify APK
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --retry-delay 5 -A 'Mozilla/5.0' 'https://tmpfiles.org/dl/1797533311.9e211092f40f375c/wIAuGy9Mj2Dy/mapa-misfortuned-5.0.6-vc70.apk' --output Mapa-Misfortuned-5.0.6-vc70.apk
-          test "$(stat -c%s Mapa-Misfortuned-5.0.6-vc70.apk)" = "47334149"
-          echo '1f4101cf807fbf6e14b1c9d4a50c424b87ca1cb6c1c2a386f14eece73d738dca  Mapa-Misfortuned-5.0.6-vc70.apk' | sha256sum --check
+          curl --fail --location --retry 3 --retry-delay 5 -A 'Mozilla/5.0' 'https://tmpfiles.org/dl/1797534034.52aa214875154e96/wdATGK9ChjkA/mapa-misfortuned-5.0.7-vc71.apk' --output Mapa-Misfortuned-5.0.7-vc71.apk
+          test "$(stat -c%s Mapa-Misfortuned-5.0.7-vc71.apk)" = "47334149"
+          echo '042e0cea65421f8545317ffaae8c0c1351249517bc9626553bc85e3d0d5385ba  Mapa-Misfortuned-5.0.7-vc71.apk' | sha256sum --check
       - name: Publish permanent GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view mapa-misfortuned-vc70 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload mapa-misfortuned-vc70 Mapa-Misfortuned-5.0.6-vc70.apk --repo "$GITHUB_REPOSITORY" --clobber
+          if gh release view mapa-misfortuned-vc71 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload mapa-misfortuned-vc71 Mapa-Misfortuned-5.0.7-vc71.apk --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create mapa-misfortuned-vc70 Mapa-Misfortuned-5.0.6-vc70.apk --repo "$GITHUB_REPOSITORY" --title 'Mapa Misfortuned 5.0.6 (vc70)' --notes 'Atualização do Mapa Misfortuned 5.0.6. Botões de seleção de equipamentos menores e com cores mais escuras por tipo. SHA-256: 1f4101cf807fbf6e14b1c9d4a50c424b87ca1cb6c1c2a386f14eece73d738dca'
+            gh release create mapa-misfortuned-vc71 Mapa-Misfortuned-5.0.7-vc71.apk --repo "$GITHUB_REPOSITORY" --title 'Mapa Misfortuned 5.0.7 (vc71)' --notes 'Atualização do Mapa Misfortuned 5.0.7. Seleção de equipamentos em grade compacta de quatro colunas, com visual uniforme; chaves de exibição menores. SHA-256: 042e0cea65421f8545317ffaae8c0c1351249517bc9626553bc85e3d0d5385ba'
           fi
