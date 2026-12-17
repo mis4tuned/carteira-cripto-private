@@ -16,16 +16,16 @@ jobs:
       - name: Download and verify APK
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --retry-delay 5 -A 'Mozilla/5.0' 'https://tmpfiles.org/dl/1797535032.9ab2bbe537bafa75/wfAHG0QpjJ4X/mapa-misfortuned-5.0.8-vc72.apk' --output Mapa-Misfortuned-5.0.8-vc72.apk
-          test "$(stat -c%s Mapa-Misfortuned-5.0.8-vc72.apk)" = "47334149"
-          echo '722d2731fb389a2b0b131e017c6cfe66685ae86757a396298a262c9cae09bd23  Mapa-Misfortuned-5.0.8-vc72.apk' | sha256sum --check
+          curl --fail --location --retry 3 --retry-delay 5 -A 'Mozilla/5.0' 'https://tmpfiles.org/dl/1797535423.c46a9b9de670a108/wXAhGyQDDgFE/mapa-misfortuned-5.0.9-vc73.apk' --output Mapa-Misfortuned-5.0.9-vc73.apk
+          test "$(stat -c%s Mapa-Misfortuned-5.0.9-vc73.apk)" = "47334145"
+          echo 'b1b74e1041b62db4bbdc66aa3158bc2e04da12580d6a2f0668e73d23ec8b5418  Mapa-Misfortuned-5.0.9-vc73.apk' | sha256sum --check
       - name: Publish permanent GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view mapa-misfortuned-vc72 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload mapa-misfortuned-vc72 Mapa-Misfortuned-5.0.8-vc72.apk --repo "$GITHUB_REPOSITORY" --clobber
+          if gh release view mapa-misfortuned-vc73 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload mapa-misfortuned-vc73 Mapa-Misfortuned-5.0.9-vc73.apk --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create mapa-misfortuned-vc72 Mapa-Misfortuned-5.0.8-vc72.apk --repo "$GITHUB_REPOSITORY" --title 'Mapa Misfortuned 5.0.8 (vc72)' --notes 'Atualização do Mapa Misfortuned 5.0.8. Chaves liga/desliga com trilho azul-escuro quando ativado e cinza quando desativado. SHA-256: 722d2731fb389a2b0b131e017c6cfe66685ae86757a396298a262c9cae09bd23'
+            gh release create mapa-misfortuned-vc73 Mapa-Misfortuned-5.0.9-vc73.apk --repo "$GITHUB_REPOSITORY" --title 'Mapa Misfortuned 5.0.9 (vc73)' --notes 'Atualização do Mapa Misfortuned 5.0.9. Switch nativo restaurado para permitir o movimento completo da bolinha no trilho azul-claro/cinza. SHA-256: b1b74e1041b62db4bbdc66aa3158bc2e04da12580d6a2f0668e73d23ec8b5418'
           fi
