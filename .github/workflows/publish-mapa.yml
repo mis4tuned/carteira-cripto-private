@@ -16,16 +16,16 @@ jobs:
       - name: Download and verify APK
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --retry-delay 5 -A 'Mozilla/5.0' 'https://tmpfiles.org/dl/1797528877.2470373b6dbe13b9/wiArGZYSYYhQ/mapa-misfortuned-5.0.3-vc67.apk' --output Mapa-Misfortuned-5.0.3-vc67.apk
-          test "$(stat -c%s Mapa-Misfortuned-5.0.3-vc67.apk)" = "47334149"
-          echo '3aaacfd313b144e813447d8a828a2821b3d4f801b2fe3b9808b399212fbc1dc6  Mapa-Misfortuned-5.0.3-vc67.apk' | sha256sum --check
+          curl --fail --location --retry 3 --retry-delay 5 -A 'Mozilla/5.0' 'https://tmpfiles.org/dl/1797531176.21d2b6513f157895/wWAsG4uaAUgW/mapa-misfortuned-5.0.4-vc68.apk' --output Mapa-Misfortuned-5.0.4-vc68.apk
+          test "$(stat -c%s Mapa-Misfortuned-5.0.4-vc68.apk)" = "47334149"
+          echo 'deaa2cdf75148c3c1645c467e0946e7d96fd3bf725bc555796aea4582e8a2c67  Mapa-Misfortuned-5.0.4-vc68.apk' | sha256sum --check
       - name: Publish permanent GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view mapa-misfortuned-vc67 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload mapa-misfortuned-vc67 Mapa-Misfortuned-5.0.3-vc67.apk --repo "$GITHUB_REPOSITORY" --clobber
+          if gh release view mapa-misfortuned-vc68 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload mapa-misfortuned-vc68 Mapa-Misfortuned-5.0.4-vc68.apk --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create mapa-misfortuned-vc67 Mapa-Misfortuned-5.0.3-vc67.apk --repo "$GITHUB_REPOSITORY" --title 'Mapa Misfortuned 5.0.3 (vc67)' --notes 'Atualização do Mapa Misfortuned 5.0.3. Exibição de números de casas cadastrados e circuitos que passam a até 100 m da posição GPS. SHA-256: 3aaacfd313b144e813447d8a828a2821b3d4f801b2fe3b9808b399212fbc1dc6'
+            gh release create mapa-misfortuned-vc68 Mapa-Misfortuned-5.0.4-vc68.apk --repo "$GITHUB_REPOSITORY" --title 'Mapa Misfortuned 5.0.4 (vc68)' --notes 'Atualização do Mapa Misfortuned 5.0.4. Menu lateral com visual renovado em cartões e controles mais claros, mantendo as funções e explicações. SHA-256: deaa2cdf75148c3c1645c467e0946e7d96fd3bf725bc555796aea4582e8a2c67'
           fi
