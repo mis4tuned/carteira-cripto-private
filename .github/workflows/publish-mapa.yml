@@ -16,16 +16,16 @@ jobs:
       - name: Download and verify APK
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --retry-delay 5 -A 'Mozilla/5.0' 'https://tmpfiles.org/dl/1797552157.623008562c3790e9/wTA2GRSw8M9i/mapa-misfortuned-5.0.11-vc75.apk' --output Mapa-Misfortuned-5.0.11-vc75.apk
-          test "$(stat -c%s Mapa-Misfortuned-5.0.11-vc75.apk)" = "47334149"
-          echo 'fa1cdaffc6cbfc987282c1b96bbeb756727ad0d3f93ffce1c1e4970671802d96  Mapa-Misfortuned-5.0.11-vc75.apk' | sha256sum --check
+          curl --fail --location --retry 3 --retry-delay 5 -A 'Mozilla/5.0' 'https://tmpfiles.org/dl/1797553325.38c056a9a927d14e/w2AGGrCfulf3/mapa-misfortuned-5.0.12-vc76.apk' --output Mapa-Misfortuned-5.0.12-vc76.apk
+          test "$(stat -c%s Mapa-Misfortuned-5.0.12-vc76.apk)" = "47350533"
+          echo '514a7a9b3a1711fd22d28057d0435a17fa1524ca16285e7be1de85088f350830  Mapa-Misfortuned-5.0.12-vc76.apk' | sha256sum --check
       - name: Publish permanent GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view mapa-misfortuned-vc75 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload mapa-misfortuned-vc75 Mapa-Misfortuned-5.0.11-vc75.apk --repo "$GITHUB_REPOSITORY" --clobber
+          if gh release view mapa-misfortuned-vc76 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload mapa-misfortuned-vc76 Mapa-Misfortuned-5.0.12-vc76.apk --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create mapa-misfortuned-vc75 Mapa-Misfortuned-5.0.11-vc75.apk --repo "$GITHUB_REPOSITORY" --title 'Mapa Misfortuned 5.0.11 (vc75)' --notes 'Atualização do Mapa Misfortuned 5.0.11. Ajuste do botão de busca para ocultar o halo de marcador que aparecia atrás da lupa. SHA-256: fa1cdaffc6cbfc987282c1b96bbeb756727ad0d3f93ffce1c1e4970671802d96'
+            gh release create mapa-misfortuned-vc76 Mapa-Misfortuned-5.0.12-vc76.apk --repo "$GITHUB_REPOSITORY" --title 'Mapa Misfortuned 5.0.12 (vc76)' --notes 'Atualização do Mapa Misfortuned 5.0.12. Lupa no tamanho padrão, remoção do disco escuro de halo dos marcadores e botões de percurso alinhados com Minha localização. SHA-256: 514a7a9b3a1711fd22d28057d0435a17fa1524ca16285e7be1de85088f350830'
           fi
